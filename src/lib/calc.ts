@@ -1,0 +1,77 @@
+import type { AppData, Category, Expense, RecurringExpense } from '../types'
+import { compareMonthKey, monthKeyOf, monthsOfYear } from './dates'
+
+export interface CategoryAmount {
+  category: Category
+  amount: number
+  budget: number | null
+}
+
+export interface MonthSummary {
+  monthKey: string
+  total: number
+  budgetTotal: number
+  byCategory: CategoryAmount[]
+  oneTime: Expense[]
+  recurring: RecurringExpense[]
+}
+
+function recurringActiveInMonth(r: RecurringExpense, monthKey: string): boolean {
+  if (compareMonthKey(r.startMonth, monthKey) > 0) return false
+  if (r.endMonth && compareMonthKey(r.endMonth, monthKey) < 0) return false
+  return true
+}
+
+export function monthSummary(data: AppData, monthKey: string): MonthSummary {
+  const oneTime = data.expenses.filter((e) => monthKeyOf(e.date) === monthKey)
+  const recurring = data.recurring.filter((r) => recurringActiveInMonth(r, monthKey))
+
+  const byCategory: CategoryAmount[] = data.categories.map((category) => {
+    const oneTimeSum = oneTime
+      .filter((e) => e.categoryId === category.id)
+      .reduce((acc, e) => acc + e.amount, 0)
+    const recurringSum = recurring
+      .filter((r) => r.categoryId === category.id)
+      .reduce((acc, r) => acc + r.amount, 0)
+    return { category, amount: oneTimeSum + recurringSum, budget: category.monthlyBudget }
+  })
+
+  const total = byCategory.reduce((acc, c) => acc + c.amount, 0)
+  const budgetTotal = byCategory.reduce((acc, c) => acc + (c.budget ?? 0), 0)
+
+  return { monthKey, total, budgetTotal, byCategory, oneTime, recurring }
+}
+
+export interface YearSummary {
+  year: number
+  months: MonthSummary[]
+  total: number
+  budgetTotal: number
+  byCategory: CategoryAmount[]
+}
+
+export function yearSummary(data: AppData, year: number): YearSummary {
+  const months = monthsOfYear(year).map((mk) => monthSummary(data, mk))
+  const total = months.reduce((acc, m) => acc + m.total, 0)
+  const budgetTotal = months.reduce((acc, m) => acc + m.budgetTotal, 0)
+
+  const byCategory: CategoryAmount[] = data.categories.map((category) => {
+    const amount = months.reduce((acc, m) => {
+      const found = m.byCategory.find((c) => c.category.id === category.id)
+      return acc + (found?.amount ?? 0)
+    }, 0)
+    return { category, amount, budget: category.monthlyBudget }
+  })
+
+  return { year, months, total, budgetTotal, byCategory }
+}
+
+export function formatCurrency(amount: number, currency: string): string {
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
+export const SUPPORTED_CURRENCIES = ['EUR', 'USD', 'MXN', 'COP', 'ARS', 'CLP', 'PEN'] as const
