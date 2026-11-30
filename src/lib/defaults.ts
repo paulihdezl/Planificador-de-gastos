@@ -39,6 +39,7 @@ export function defaultData(): AppData {
     expenses: [],
     recurring: [],
     planned: [],
+    savings: [],
     settings: { currency: 'EUR' },
   }
 }

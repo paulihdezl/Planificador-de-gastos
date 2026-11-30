@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { DataProvider } from './context/DataContext'
 import { MonthlyView } from './views/MonthlyView'
 import { YearlyView } from './views/YearlyView'
+import { SavingsView } from './views/SavingsView'
 import { CategoriesView } from './views/CategoriesView'
 import { currentMonthKey, currentYear, yearOf } from './lib/dates'
 
-type Tab = 'monthly' | 'yearly' | 'categories'
+type Tab = 'monthly' | 'yearly' | 'savings' | 'categories'
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'monthly', label: 'Mes', icon: '📅' },
   { id: 'yearly', label: 'Año', icon: '📊' },
+  { id: 'savings', label: 'Ahorro', icon: '💰' },
   { id: 'categories', label: 'Categorías', icon: '🏷️' },
 ]
 
@@ -35,6 +37,7 @@ function AppShell() {
         {tab === 'yearly' && (
           <YearlyView year={year} onYearChange={setYear} onSelectMonth={selectMonth} />
         )}
+        {tab === 'savings' && <SavingsView />}
         {tab === 'categories' && <CategoriesView />}
       </main>
 

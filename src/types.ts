@@ -34,6 +34,13 @@ export interface RecurringExpense {
   paidMonths: string[] // YYYY-MM keys the bank has already charged
 }
 
+export interface SavingsEntry {
+  id: string
+  amount: number // positive = ingreso, negative = retiro
+  date: string // YYYY-MM-DD
+  note: string
+}
+
 export interface Settings {
   currency: string
 }
@@ -43,5 +50,6 @@ export interface AppData {
   expenses: Expense[]
   recurring: RecurringExpense[]
   planned: PlannedExpense[]
+  savings: SavingsEntry[]
   settings: Settings
 }

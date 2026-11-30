@@ -11,6 +11,7 @@ export function loadData(): AppData {
     if (!parsed.categories || !parsed.expenses || !parsed.recurring) return defaultData()
     if (!parsed.settings) parsed.settings = { currency: 'EUR' }
     if (!parsed.planned) parsed.planned = []
+    if (!parsed.savings) parsed.savings = []
     parsed.expenses.forEach((e) => {
       if (e.paid === undefined) e.paid = false
       if (e.plannedExpenseId === undefined) e.plannedExpenseId = null

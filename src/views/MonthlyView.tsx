@@ -7,6 +7,7 @@ import { ExpenseForm } from '../components/ExpenseForm'
 import { PaidToggle } from '../components/PaidToggle'
 import { PlannedExpenseForm } from '../components/PlannedExpenseForm'
 import { PlannedExpenseCard } from '../components/PlannedExpenseCard'
+import { CategoryDonut } from '../components/CategoryDonut'
 import type { Expense, PlannedExpense, RecurringExpense } from '../types'
 
 export function MonthlyView({
@@ -103,6 +104,10 @@ export function MonthlyView({
           <div className={`mt-1 text-3xl font-bold ${over ? 'text-danger' : 'text-ink'}`}>
             {formatCurrency(summary.total, currency)}
           </div>
+        </div>
+
+        <div className="mt-4">
+          <CategoryDonut byCategory={summary.byCategory} total={summary.total} currency={currency} />
         </div>
 
         <div className="mt-4 space-y-3">

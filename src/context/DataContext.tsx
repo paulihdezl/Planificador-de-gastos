@@ -1,5 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { AppData, Category, Expense, PlannedExpense, RecurringExpense, Settings } from '../types'
+import type {
+  AppData,
+  Category,
+  Expense,
+  PlannedExpense,
+  RecurringExpense,
+  SavingsEntry,
+  Settings,
+} from '../types'
 import { loadData, saveData } from '../lib/storage'
 import { makeId } from '../lib/id'
 import { CATEGORY_COLORS } from '../lib/defaults'
@@ -17,6 +25,9 @@ interface DataContextValue {
   addPlanned: (planned: Omit<PlannedExpense, 'id'>) => void
   updatePlanned: (id: string, patch: Partial<Omit<PlannedExpense, 'id'>>) => void
   deletePlanned: (id: string) => void
+  addSaving: (saving: Omit<SavingsEntry, 'id'>) => void
+  updateSaving: (id: string, patch: Partial<Omit<SavingsEntry, 'id'>>) => void
+  deleteSaving: (id: string) => void
   addCategory: (name: string) => void
   updateCategory: (id: string, patch: Partial<Omit<Category, 'id'>>) => void
   deleteCategory: (id: string) => void
@@ -86,6 +97,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
           e.plannedExpenseId === id ? { ...e, plannedExpenseId: null } : e,
         ),
       })),
+
+    addSaving: (saving) =>
+      setData((d) => ({ ...d, savings: [...d.savings, { ...saving, id: makeId() }] })),
+    updateSaving: (id, patch) =>
+      setData((d) => ({
+        ...d,
+        savings: d.savings.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+      })),
+    deleteSaving: (id) =>
+      setData((d) => ({ ...d, savings: d.savings.filter((s) => s.id !== id) })),
 
     addCategory: (name) =>
       setData((d) => ({
