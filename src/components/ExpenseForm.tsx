@@ -41,40 +41,40 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
         endMonth: endOngoing ? null : endMonth,
       }
       if (editingRecurring) updateRecurring(editingRecurring.id, payload)
-      else addRecurring(payload)
+      else addRecurring({ ...payload, paidMonths: [] })
     } else {
       const payload = { categoryId, amount: amountValue, note, date }
       if (editingExpense) updateExpense(editingExpense.id, payload)
-      else addExpense(payload)
+      else addExpense({ ...payload, paid: false })
     }
     onClose()
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
       <form
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-t-2xl bg-neutral-900 p-5 pb-8 shadow-xl"
+        className="w-full max-w-md rounded-t-2xl bg-card p-5 pb-8 shadow-xl"
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-neutral-700" />
-        <h2 className="mb-4 text-lg font-semibold text-neutral-50">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
+        <h2 className="mb-4 text-lg font-semibold text-ink">
           {editing ? 'Editar gasto' : 'Nuevo gasto'}
         </h2>
 
         {!editing && (
-          <div className="mb-4 flex rounded-lg bg-neutral-800 p-1 text-sm">
+          <div className="mb-4 flex rounded-lg bg-card-hover p-1 text-sm">
             <button
               type="button"
               onClick={() => setIsRecurring(false)}
-              className={`flex-1 rounded-md py-1.5 ${!isRecurring ? 'bg-neutral-700 text-neutral-50' : 'text-neutral-400'}`}
+              className={`flex-1 rounded-md py-1.5 ${!isRecurring ? 'bg-card text-ink shadow-sm' : 'text-ink-muted'}`}
             >
               Puntual
             </button>
             <button
               type="button"
               onClick={() => setIsRecurring(true)}
-              className={`flex-1 rounded-md py-1.5 ${isRecurring ? 'bg-neutral-700 text-neutral-50' : 'text-neutral-400'}`}
+              className={`flex-1 rounded-md py-1.5 ${isRecurring ? 'bg-card text-ink shadow-sm' : 'text-ink-muted'}`}
             >
               Recurrente
             </button>
@@ -82,7 +82,7 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
         )}
 
         <label className="mb-3 block">
-          <span className="mb-1 block text-xs text-neutral-400">Importe</span>
+          <span className="mb-1 block text-xs text-ink-muted">Importe</span>
           <input
             autoFocus
             type="number"
@@ -93,16 +93,16 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
-            className="w-full rounded-lg bg-neutral-800 px-3 py-2.5 text-lg text-neutral-50 outline-none focus:ring-2 focus:ring-sky-500"
+            className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-lg text-ink outline-none focus:ring-2 focus:ring-accent"
           />
         </label>
 
         <label className="mb-3 block">
-          <span className="mb-1 block text-xs text-neutral-400">Categoría</span>
+          <span className="mb-1 block text-xs text-ink-muted">Categoría</span>
           <select
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-lg bg-neutral-800 px-3 py-2.5 text-neutral-50 outline-none focus:ring-2 focus:ring-sky-500"
+            className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-ink outline-none focus:ring-2 focus:ring-accent"
           >
             {data.categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -114,21 +114,21 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
 
         {!isRecurring ? (
           <label className="mb-3 block">
-            <span className="mb-1 block text-xs text-neutral-400">Fecha</span>
+            <span className="mb-1 block text-xs text-ink-muted">Fecha</span>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg bg-neutral-800 px-3 py-2.5 text-neutral-50 outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-ink outline-none focus:ring-2 focus:ring-accent"
             />
           </label>
         ) : (
-          <label className="mb-3 flex items-center gap-2 text-sm text-neutral-300">
+          <label className="mb-3 flex items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
               checked={!endOngoing}
               onChange={(e) => setEndOngoing(!e.target.checked)}
-              className="h-4 w-4 accent-sky-500"
+              className="h-4 w-4 accent-accent"
             />
             Tiene fecha de fin
             {!endOngoing && (
@@ -136,20 +136,20 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
                 type="month"
                 value={endMonth}
                 onChange={(e) => setEndMonth(e.target.value)}
-                className="ml-auto rounded-md bg-neutral-800 px-2 py-1 text-neutral-50"
+                className="ml-auto rounded-md bg-card-hover px-2 py-1 text-ink"
               />
             )}
           </label>
         )}
 
         <label className="mb-5 block">
-          <span className="mb-1 block text-xs text-neutral-400">Nota (opcional)</span>
+          <span className="mb-1 block text-xs text-ink-muted">Nota (opcional)</span>
           <input
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Ej. Netflix, supermercado..."
-            className="w-full rounded-lg bg-neutral-800 px-3 py-2.5 text-neutral-50 outline-none focus:ring-2 focus:ring-sky-500"
+            className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-ink outline-none focus:ring-2 focus:ring-accent"
           />
         </label>
 
@@ -157,14 +157,14 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-lg bg-neutral-800 py-2.5 text-neutral-200"
+            className="flex-1 rounded-lg bg-card-hover py-2.5 text-ink"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!canSave}
-            className="flex-1 rounded-lg bg-sky-500 py-2.5 font-medium text-white disabled:opacity-40"
+            className="flex-1 rounded-lg bg-accent py-2.5 font-medium text-accent-ink disabled:opacity-40"
           >
             Guardar
           </button>

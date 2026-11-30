@@ -4,6 +4,7 @@ import { monthSummary, formatCurrency } from '../lib/calc'
 import { MonthSwitcher } from '../components/MonthSwitcher'
 import { BudgetBar } from '../components/BudgetBar'
 import { ExpenseForm } from '../components/ExpenseForm'
+import { PaidToggle } from '../components/PaidToggle'
 import type { Expense, RecurringExpense } from '../types'
 
 export function MonthlyView({
@@ -13,7 +14,8 @@ export function MonthlyView({
   monthKey: string
   onMonthChange: (m: string) => void
 }) {
-  const { data, deleteExpense, deleteRecurring } = useData()
+  const { data, deleteExpense, deleteRecurring, toggleExpensePaid, toggleRecurringPaid } =
+    useData()
   const [showForm, setShowForm] = useState(false)
   const [editingExpense, setEditingExpense] = useState<Expense | undefined>()
   const [editingRecurring, setEditingRecurring] = useState<RecurringExpense | undefined>()
@@ -47,6 +49,17 @@ export function MonthlyView({
     setShowForm(true)
   }
 
+  function isPaid(entry: typeof items[number]): boolean {
+    return entry.kind === 'one-time'
+      ? entry.item.paid
+      : entry.item.paidMonths.includes(monthKey)
+  }
+
+  function togglePaid(entry: typeof items[number]) {
+    if (entry.kind === 'one-time') toggleExpensePaid(entry.item.id)
+    else toggleRecurringPaid(entry.item.id, monthKey)
+  }
+
   const over = summary.budgetTotal > 0 && summary.total > summary.budgetTotal
 
   return (
@@ -54,16 +67,16 @@ export function MonthlyView({
       <div className="px-4 pt-4">
         <MonthSwitcher monthKey={monthKey} onChange={onMonthChange} />
 
-        <div className="mt-4 rounded-2xl bg-neutral-900 p-4">
+        <div className="mt-4 rounded-2xl bg-card p-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-sm text-neutral-400">Total del mes</span>
+            <span className="text-sm text-ink-muted">Total del mes</span>
             {summary.budgetTotal > 0 && (
-              <span className={`text-sm ${over ? 'text-red-400' : 'text-neutral-400'}`}>
+              <span className={`text-sm ${over ? 'text-danger' : 'text-ink-muted'}`}>
                 presupuesto {formatCurrency(summary.budgetTotal, currency)}
               </span>
             )}
           </div>
-          <div className={`mt-1 text-3xl font-bold ${over ? 'text-red-400' : 'text-neutral-50'}`}>
+          <div className={`mt-1 text-3xl font-bold ${over ? 'text-danger' : 'text-ink'}`}>
             {formatCurrency(summary.total, currency)}
           </div>
         </div>
@@ -71,41 +84,57 @@ export function MonthlyView({
         <div className="mt-4 space-y-3">
           {summary.byCategory
             .filter((c) => c.amount > 0 || c.budget)
-            .map((c) => (
-              <div key={c.category.id}>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2 text-neutral-200">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: c.category.color }}
-                    />
-                    {c.category.name}
-                  </span>
-                  <span className="text-neutral-400">
-                    {formatCurrency(c.amount, currency)}
-                    {c.budget ? ` / ${formatCurrency(c.budget, currency)}` : ''}
-                  </span>
+            .map((c) => {
+              const remaining = c.budget !== null ? c.budget - c.amount : null
+              return (
+                <div key={c.category.id}>
+                  <div className="mb-1 flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 text-ink">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: c.category.color }}
+                      />
+                      {c.category.name}
+                    </span>
+                    <span className="text-ink-muted">
+                      {formatCurrency(c.amount, currency)}
+                      {c.budget ? ` / ${formatCurrency(c.budget, currency)}` : ''}
+                    </span>
+                  </div>
+                  <BudgetBar amount={c.amount} budget={c.budget} color={c.category.color} />
+                  {remaining !== null && (
+                    <div className={`mt-1 text-xs ${remaining < 0 ? 'text-danger' : 'text-ink-muted'}`}>
+                      {remaining < 0
+                        ? `Superado por ${formatCurrency(-remaining, currency)}`
+                        : `Quedan ${formatCurrency(remaining, currency)}`}
+                    </div>
+                  )}
                 </div>
-                <BudgetBar amount={c.amount} budget={c.budget} color={c.category.color} />
-              </div>
-            ))}
+              )
+            })}
         </div>
 
-        <h3 className="mt-6 mb-2 text-sm font-medium text-neutral-400">Movimientos</h3>
+        <h3 className="mt-6 mb-2 text-sm font-medium text-ink-muted">Movimientos</h3>
         <div className="space-y-2">
           {items.length === 0 && (
-            <p className="py-8 text-center text-sm text-neutral-500">
+            <p className="py-8 text-center text-sm text-ink-muted">
               Todavía no hay gastos este mes.
             </p>
           )}
           {items.map((entry) => {
             const { kind, item } = entry
             const category = data.categories.find((c) => c.id === item.categoryId)
+            const paid = isPaid(entry)
             return (
-              <button
+              <div
                 key={item.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => openEdit(entry)}
-                className="flex w-full items-center justify-between rounded-xl bg-neutral-900 px-4 py-3 text-left active:bg-neutral-800"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') openEdit(entry)
+                }}
+                className="flex w-full items-center justify-between rounded-xl bg-card px-4 py-3 text-left active:bg-card-hover"
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -113,19 +142,24 @@ export function MonthlyView({
                     style={{ backgroundColor: category?.color }}
                   />
                   <div>
-                    <div className="text-neutral-100">
-                      {item.note || category?.name || 'Gasto'}
-                    </div>
-                    <div className="text-xs text-neutral-500">
+                    <div className="text-ink">{item.note || category?.name || 'Gasto'}</div>
+                    <div className="text-xs text-ink-muted">
                       {category?.name}
                       {kind === 'recurring' ? ' · recurrente' : ''}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-medium text-neutral-100">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-ink">
                     {formatCurrency(item.amount, currency)}
                   </span>
+                  <PaidToggle
+                    paid={paid}
+                    onToggle={(e) => {
+                      e.stopPropagation()
+                      togglePaid(entry)
+                    }}
+                  />
                   <span
                     role="button"
                     aria-label="Eliminar"
@@ -134,12 +168,12 @@ export function MonthlyView({
                       if (kind === 'one-time') deleteExpense(item.id)
                       else deleteRecurring(item.id)
                     }}
-                    className="text-neutral-500"
+                    className="px-1 text-ink-muted"
                   >
                     ✕
                   </span>
                 </div>
-              </button>
+              </div>
             )
           })}
         </div>
@@ -149,7 +183,7 @@ export function MonthlyView({
         type="button"
         onClick={openNew}
         aria-label="Añadir gasto"
-        className="fixed bottom-24 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-sky-500 text-2xl text-white shadow-lg active:bg-sky-600"
+        className="fixed bottom-24 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-2xl text-accent-ink shadow-lg active:bg-accent-hover"
       >
         +
       </button>

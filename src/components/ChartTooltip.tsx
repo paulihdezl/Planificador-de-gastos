@@ -13,10 +13,10 @@ export function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm shadow-lg">
-      <div className="mb-1 text-neutral-300">{label}</div>
+    <div className="rounded-lg border border-border bg-card px-3 py-2 text-sm shadow-lg">
+      <div className="mb-1 text-ink-muted">{label}</div>
       {payload.map((p) => (
-        <div key={String(p.dataKey)} className="flex items-center gap-2 text-neutral-50">
+        <div key={String(p.dataKey)} className="flex items-center gap-2 text-ink">
           <span
             className="h-2 w-2 rounded-full"
             style={{ backgroundColor: (p.payload as { color?: string })?.color ?? (p.color as string) }}

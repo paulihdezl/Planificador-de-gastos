@@ -10,6 +10,12 @@ export function loadData(): AppData {
     const parsed = JSON.parse(raw) as AppData
     if (!parsed.categories || !parsed.expenses || !parsed.recurring) return defaultData()
     if (!parsed.settings) parsed.settings = { currency: 'EUR' }
+    parsed.expenses.forEach((e) => {
+      if (e.paid === undefined) e.paid = false
+    })
+    parsed.recurring.forEach((r) => {
+      if (r.paidMonths === undefined) r.paidMonths = []
+    })
     return parsed
   } catch {
     return defaultData()

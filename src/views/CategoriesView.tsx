@@ -52,11 +52,11 @@ export function CategoriesView() {
 
   return (
     <div className="px-4 pt-4 pb-10">
-      <h2 className="mb-3 text-lg font-semibold text-neutral-50">Categorías y presupuestos</h2>
+      <h2 className="mb-3 text-lg font-semibold text-ink">Categorías y presupuestos</h2>
 
       <div className="space-y-3">
         {data.categories.map((c) => (
-          <div key={c.id} className="rounded-xl bg-neutral-900 p-3">
+          <div key={c.id} className="rounded-xl bg-card p-3">
             <div className="flex items-center gap-2">
               <span
                 className="h-3 w-3 shrink-0 rounded-full"
@@ -65,18 +65,18 @@ export function CategoriesView() {
               <input
                 value={c.name}
                 onChange={(e) => updateCategory(c.id, { name: e.target.value })}
-                className="flex-1 bg-transparent text-neutral-100 outline-none"
+                className="flex-1 bg-transparent text-ink outline-none"
               />
               <button
                 type="button"
                 aria-label={`Eliminar ${c.name}`}
                 onClick={() => handleDelete(c.id, c.name)}
-                className="text-neutral-500"
+                className="text-ink-muted"
               >
                 ✕
               </button>
             </div>
-            <label className="mt-2 flex items-center gap-2 text-sm text-neutral-400">
+            <label className="mt-2 flex items-center gap-2 text-sm text-ink-muted">
               Presupuesto mensual
               <input
                 type="number"
@@ -89,7 +89,7 @@ export function CategoriesView() {
                     monthlyBudget: e.target.value === '' ? null : Number(e.target.value),
                   })
                 }
-                className="ml-auto w-28 rounded-md bg-neutral-800 px-2 py-1 text-right text-neutral-100 outline-none"
+                className="ml-auto w-28 rounded-md bg-card-hover px-2 py-1 text-right text-ink outline-none"
               />
             </label>
           </div>
@@ -101,18 +101,18 @@ export function CategoriesView() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Nueva categoría"
-          className="flex-1 rounded-lg bg-neutral-800 px-3 py-2 text-neutral-100 outline-none"
+          className="flex-1 rounded-lg bg-card-hover px-3 py-2 text-ink outline-none"
         />
-        <button type="submit" className="rounded-lg bg-sky-500 px-4 py-2 font-medium text-white">
+        <button type="submit" className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-ink">
           Añadir
         </button>
       </form>
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-neutral-50">Moneda</h2>
+      <h2 className="mt-8 mb-3 text-lg font-semibold text-ink">Moneda</h2>
       <select
         value={data.settings.currency}
         onChange={(e) => updateSettings({ currency: e.target.value })}
-        className="w-full rounded-lg bg-neutral-800 px-3 py-2.5 text-neutral-100 outline-none"
+        className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-ink outline-none"
       >
         {SUPPORTED_CURRENCIES.map((cur) => (
           <option key={cur} value={cur}>
@@ -121,19 +121,19 @@ export function CategoriesView() {
         ))}
       </select>
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-neutral-50">Copia de seguridad</h2>
+      <h2 className="mt-8 mb-3 text-lg font-semibold text-ink">Copia de seguridad</h2>
       <div className="flex gap-3">
         <button
           type="button"
           onClick={handleExport}
-          className="flex-1 rounded-lg bg-neutral-800 py-2.5 text-neutral-100"
+          className="flex-1 rounded-lg bg-card-hover py-2.5 text-ink"
         >
           Exportar datos
         </button>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex-1 rounded-lg bg-neutral-800 py-2.5 text-neutral-100"
+          className="flex-1 rounded-lg bg-card-hover py-2.5 text-ink"
         >
           Importar datos
         </button>
@@ -149,7 +149,7 @@ export function CategoriesView() {
           }}
         />
       </div>
-      {importError && <p className="mt-2 text-sm text-red-400">{importError}</p>}
+      {importError && <p className="mt-2 text-sm text-danger">{importError}</p>}
     </div>
   )
 }

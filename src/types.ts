@@ -11,6 +11,7 @@ export interface Expense {
   amount: number
   date: string // YYYY-MM-DD
   note: string
+  paid: boolean
 }
 
 export interface RecurringExpense {
@@ -20,6 +21,7 @@ export interface RecurringExpense {
   note: string
   startMonth: string // YYYY-MM, first month it applies
   endMonth: string | null // YYYY-MM, last month it applies (inclusive), null = ongoing
+  paidMonths: string[] // YYYY-MM keys the bank has already charged
 }
 
 export interface Settings {

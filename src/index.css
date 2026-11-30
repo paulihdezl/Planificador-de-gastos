@@ -2,6 +2,21 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface: #f3ecdd;
+  --color-card: #fbf7ef;
+  --color-card-hover: #efe4d0;
+  --color-border: #e2d5bd;
+  --color-ink: #3a332a;
+  --color-ink-muted: #8a7f6e;
+  --color-accent: #c2703d;
+  --color-accent-hover: #ab5f30;
+  --color-accent-ink: #fffaf3;
+  --color-danger: #c0504d;
+  --color-good: #5a8a4a;
+  --color-good-bg: #e4edda;
+  --color-pending: #c2873d;
+  --color-pending-bg: #f3e7d2;
 }
 
 html,
@@ -11,6 +26,8 @@ body,
 }
 
 body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }

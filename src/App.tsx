@@ -25,9 +25,9 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-50">
-      <header className="sticky top-0 z-10 bg-neutral-950/95 px-4 py-3 backdrop-blur">
-        <h1 className="text-base font-semibold text-neutral-200">Planificador de Gastos</h1>
+    <div className="min-h-screen bg-surface text-ink">
+      <header className="sticky top-0 z-10 bg-surface/95 px-4 py-3 backdrop-blur">
+        <h1 className="text-base font-semibold text-ink">Planificador de Gastos</h1>
       </header>
 
       <main>
@@ -38,14 +38,14 @@ function AppShell() {
         {tab === 'categories' && <CategoriesView />}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-neutral-800 bg-neutral-950 pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-border bg-card pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
             className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs ${
-              tab === t.id ? 'text-sky-400' : 'text-neutral-500'
+              tab === t.id ? 'text-accent' : 'text-ink-muted'
             }`}
           >
             <span className="text-lg leading-none">{t.icon}</span>

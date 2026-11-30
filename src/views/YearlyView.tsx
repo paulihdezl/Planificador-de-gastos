@@ -15,9 +15,9 @@ import { monthShortLabel } from '../lib/dates'
 import { YearSwitcher } from '../components/YearSwitcher'
 import { ChartTooltip } from '../components/ChartTooltip'
 
-const SERIES_BLUE = '#338ced'
-const GRID_LINE = '#303030'
-const AXIS_INK = '#9c9c9c'
+const SERIES_BLUE = '#4a90d9'
+const GRID_LINE = '#e2d5bd'
+const AXIS_INK = '#8a7f6e'
 
 export function YearlyView({
   year,
@@ -56,22 +56,22 @@ export function YearlyView({
     <div className="px-4 pt-4 pb-10">
       <YearSwitcher year={year} onChange={onYearChange} />
 
-      <div className="mt-4 rounded-2xl bg-neutral-900 p-4">
+      <div className="mt-4 rounded-2xl bg-card p-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-sm text-neutral-400">Total del año</span>
+          <span className="text-sm text-ink-muted">Total del año</span>
           {summary.budgetTotal > 0 && (
-            <span className={`text-sm ${over ? 'text-red-400' : 'text-neutral-400'}`}>
+            <span className={`text-sm ${over ? 'text-danger' : 'text-ink-muted'}`}>
               presupuesto {formatCurrency(summary.budgetTotal, currency)}
             </span>
           )}
         </div>
-        <div className={`mt-1 text-3xl font-bold ${over ? 'text-red-400' : 'text-neutral-50'}`}>
+        <div className={`mt-1 text-3xl font-bold ${over ? 'text-danger' : 'text-ink'}`}>
           {formatCurrency(summary.total, currency)}
         </div>
       </div>
 
-      <h3 className="mt-6 mb-2 text-sm font-medium text-neutral-400">Gasto por mes</h3>
-      <div className="rounded-2xl bg-neutral-900 p-2" style={{ height: 240 }}>
+      <h3 className="mt-6 mb-2 text-sm font-medium text-ink-muted">Gasto por mes</h3>
+      <div className="rounded-2xl bg-card p-2" style={{ height: 240 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={monthlyData}
@@ -89,10 +89,10 @@ export function YearlyView({
             />
             <YAxis hide />
             {avgBudget > 0 && (
-              <ReferenceLine y={avgBudget} stroke="#666666" strokeDasharray="4 4" />
+              <ReferenceLine y={avgBudget} stroke="#8a7f6e" strokeDasharray="4 4" />
             )}
             <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.06)' }}
+              cursor={{ fill: 'rgba(58,51,42,0.06)' }}
               content={(props) => <ChartTooltip {...props} currency={currency} formatCurrency={formatCurrency} />}
             />
             <Bar dataKey="total" radius={[4, 4, 0, 0]} maxBarSize={28}>
@@ -104,14 +104,14 @@ export function YearlyView({
         </ResponsiveContainer>
       </div>
 
-      <h3 className="mt-6 mb-2 text-sm font-medium text-neutral-400">Gasto por categoría</h3>
+      <h3 className="mt-6 mb-2 text-sm font-medium text-ink-muted">Gasto por categoría</h3>
       {categoryData.length === 0 ? (
-        <p className="py-6 text-center text-sm text-neutral-500">
+        <p className="py-6 text-center text-sm text-ink-muted">
           Todavía no hay gastos este año.
         </p>
       ) : (
         <div
-          className="rounded-2xl bg-neutral-900 p-2"
+          className="rounded-2xl bg-card p-2"
           style={{ height: Math.max(120, categoryData.length * 38) }}
         >
           <ResponsiveContainer width="100%" height="100%">
@@ -125,12 +125,12 @@ export function YearlyView({
                 type="category"
                 dataKey="name"
                 width={100}
-                tick={{ fill: '#efefef', fontSize: 12 }}
+                tick={{ fill: '#3a332a', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(255,255,255,0.06)' }}
+                cursor={{ fill: 'rgba(58,51,42,0.06)' }}
                 content={(props) => <ChartTooltip {...props} currency={currency} formatCurrency={formatCurrency} />}
               />
               <Bar dataKey="amount" radius={[0, 4, 4, 0]} maxBarSize={18}>

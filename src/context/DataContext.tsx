@@ -9,9 +9,11 @@ interface DataContextValue {
   addExpense: (expense: Omit<Expense, 'id'>) => void
   updateExpense: (id: string, patch: Partial<Omit<Expense, 'id'>>) => void
   deleteExpense: (id: string) => void
+  toggleExpensePaid: (id: string) => void
   addRecurring: (recurring: Omit<RecurringExpense, 'id'>) => void
   updateRecurring: (id: string, patch: Partial<Omit<RecurringExpense, 'id'>>) => void
   deleteRecurring: (id: string) => void
+  toggleRecurringPaid: (id: string, monthKey: string) => void
   addCategory: (name: string) => void
   updateCategory: (id: string, patch: Partial<Omit<Category, 'id'>>) => void
   deleteCategory: (id: string) => void
@@ -39,6 +41,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
       })),
     deleteExpense: (id) =>
       setData((d) => ({ ...d, expenses: d.expenses.filter((e) => e.id !== id) })),
+    toggleExpensePaid: (id) =>
+      setData((d) => ({
+        ...d,
+        expenses: d.expenses.map((e) => (e.id === id ? { ...e, paid: !e.paid } : e)),
+      })),
 
     addRecurring: (recurring) =>
       setData((d) => ({ ...d, recurring: [...d.recurring, { ...recurring, id: makeId() }] })),
@@ -49,6 +56,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
       })),
     deleteRecurring: (id) =>
       setData((d) => ({ ...d, recurring: d.recurring.filter((r) => r.id !== id) })),
+    toggleRecurringPaid: (id, monthKey) =>
+      setData((d) => ({
+        ...d,
+        recurring: d.recurring.map((r) => {
+          if (r.id !== id) return r
+          const paidMonths = r.paidMonths.includes(monthKey)
+            ? r.paidMonths.filter((m) => m !== monthKey)
+            : [...r.paidMonths, monthKey]
+          return { ...r, paidMonths }
+        }),
+      })),
 
     addCategory: (name) =>
       setData((d) => ({
