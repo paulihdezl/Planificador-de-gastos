@@ -5,7 +5,9 @@ import { MonthSwitcher } from '../components/MonthSwitcher'
 import { BudgetBar } from '../components/BudgetBar'
 import { ExpenseForm } from '../components/ExpenseForm'
 import { PaidToggle } from '../components/PaidToggle'
-import type { Expense, RecurringExpense } from '../types'
+import { PlannedExpenseForm } from '../components/PlannedExpenseForm'
+import { PlannedExpenseCard } from '../components/PlannedExpenseCard'
+import type { Expense, PlannedExpense, RecurringExpense } from '../types'
 
 export function MonthlyView({
   monthKey,
@@ -19,6 +21,9 @@ export function MonthlyView({
   const [showForm, setShowForm] = useState(false)
   const [editingExpense, setEditingExpense] = useState<Expense | undefined>()
   const [editingRecurring, setEditingRecurring] = useState<RecurringExpense | undefined>()
+  const [payingPlanned, setPayingPlanned] = useState<PlannedExpense | undefined>()
+  const [showPlannedForm, setShowPlannedForm] = useState(false)
+  const [editingPlanned, setEditingPlanned] = useState<PlannedExpense | undefined>()
 
   const summary = useMemo(() => monthSummary(data, monthKey), [data, monthKey])
   const currency = data.settings.currency
@@ -35,6 +40,7 @@ export function MonthlyView({
   function openNew() {
     setEditingExpense(undefined)
     setEditingRecurring(undefined)
+    setPayingPlanned(undefined)
     setShowForm(true)
   }
 
@@ -46,6 +52,24 @@ export function MonthlyView({
       setEditingRecurring(entry.item)
       setEditingExpense(undefined)
     }
+    setPayingPlanned(undefined)
+    setShowForm(true)
+  }
+
+  function openNewPlanned() {
+    setEditingPlanned(undefined)
+    setShowPlannedForm(true)
+  }
+
+  function openEditPlanned(p: PlannedExpense) {
+    setEditingPlanned(p)
+    setShowPlannedForm(true)
+  }
+
+  function openPayPlanned(p: PlannedExpense) {
+    setEditingExpense(undefined)
+    setEditingRecurring(undefined)
+    setPayingPlanned(p)
     setShowForm(true)
   }
 
@@ -114,6 +138,31 @@ export function MonthlyView({
             })}
         </div>
 
+        <div className="mt-6 mb-2 flex items-center justify-between">
+          <h3 className="text-sm font-medium text-ink-muted">Gastos planificados</h3>
+          <button type="button" onClick={openNewPlanned} className="text-sm font-medium text-accent">
+            + Nuevo
+          </button>
+        </div>
+        {summary.planned.length === 0 ? (
+          <p className="pb-2 text-sm text-ink-muted">
+            Define un objetivo (ej. Gasolina 150 €) y registra tus pagos poco a poco.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {summary.planned.map((p) => (
+              <PlannedExpenseCard
+                key={p.planned.id}
+                summary={p}
+                category={data.categories.find((c) => c.id === p.planned.categoryId)}
+                currency={currency}
+                onEdit={() => openEditPlanned(p.planned)}
+                onAddPayment={() => openPayPlanned(p.planned)}
+              />
+            ))}
+          </div>
+        )}
+
         <h3 className="mt-6 mb-2 text-sm font-medium text-ink-muted">Movimientos</h3>
         <div className="space-y-2">
           {items.length === 0 && (
@@ -146,6 +195,9 @@ export function MonthlyView({
                     <div className="text-xs text-ink-muted">
                       {category?.name}
                       {kind === 'recurring' ? ' · recurrente' : ''}
+                      {kind === 'one-time' && item.plannedExpenseId
+                        ? ` · ${data.planned.find((p) => p.id === item.plannedExpenseId)?.name ?? 'plan'}`
+                        : ''}
                     </div>
                   </div>
                 </div>
@@ -193,7 +245,16 @@ export function MonthlyView({
           monthKey={monthKey}
           editingExpense={editingExpense}
           editingRecurring={editingRecurring}
+          forPlanned={payingPlanned}
           onClose={() => setShowForm(false)}
+        />
+      )}
+
+      {showPlannedForm && (
+        <PlannedExpenseForm
+          monthKey={monthKey}
+          editing={editingPlanned}
+          onClose={() => setShowPlannedForm(false)}
         />
       )}
     </div>

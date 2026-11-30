@@ -12,6 +12,16 @@ export interface Expense {
   date: string // YYYY-MM-DD
   note: string
   paid: boolean
+  plannedExpenseId: string | null
+}
+
+export interface PlannedExpense {
+  id: string
+  categoryId: string
+  name: string
+  amount: number // target amount for the month
+  startMonth: string // YYYY-MM
+  endMonth: string | null // null = every month from startMonth onward
 }
 
 export interface RecurringExpense {
@@ -32,5 +42,6 @@ export interface AppData {
   categories: Category[]
   expenses: Expense[]
   recurring: RecurringExpense[]
+  planned: PlannedExpense[]
   settings: Settings
 }

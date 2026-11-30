@@ -5,22 +5,30 @@ import { currentMonthKey, todayDateKey } from '../lib/dates'
 function defaultDateFor(monthKey: string): string {
   return monthKey === currentMonthKey() ? todayDateKey() : `${monthKey}-01`
 }
-import type { Expense, RecurringExpense } from '../types'
+import type { Expense, PlannedExpense, RecurringExpense } from '../types'
 
 interface Props {
   monthKey: string
   editingExpense?: Expense
   editingRecurring?: RecurringExpense
+  forPlanned?: PlannedExpense
   onClose: () => void
 }
 
-export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClose }: Props) {
+export function ExpenseForm({ monthKey, editingExpense, editingRecurring, forPlanned, onClose }: Props) {
   const { data, addExpense, updateExpense, addRecurring, updateRecurring } = useData()
   const editing = editingExpense ?? editingRecurring
+  const linkedPlanned =
+    forPlanned ??
+    (editingExpense?.plannedExpenseId
+      ? data.planned.find((p) => p.id === editingExpense.plannedExpenseId)
+      : undefined)
   const [isRecurring, setIsRecurring] = useState(!!editingRecurring)
   const [amount, setAmount] = useState(editing ? String(editing.amount) : '')
-  const [categoryId, setCategoryId] = useState(editing?.categoryId ?? data.categories[0]?.id ?? '')
-  const [note, setNote] = useState(editing?.note ?? '')
+  const [categoryId, setCategoryId] = useState(
+    linkedPlanned?.categoryId ?? editing?.categoryId ?? data.categories[0]?.id ?? '',
+  )
+  const [note, setNote] = useState(editing?.note ?? linkedPlanned?.name ?? '')
   const [date, setDate] = useState(editingExpense?.date ?? defaultDateFor(monthKey))
   const [endOngoing, setEndOngoing] = useState(!editingRecurring?.endMonth)
   const [endMonth, setEndMonth] = useState(editingRecurring?.endMonth ?? monthKey)
@@ -43,7 +51,13 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
       if (editingRecurring) updateRecurring(editingRecurring.id, payload)
       else addRecurring({ ...payload, paidMonths: [] })
     } else {
-      const payload = { categoryId, amount: amountValue, note, date }
+      const payload = {
+        categoryId,
+        amount: amountValue,
+        note,
+        date,
+        plannedExpenseId: linkedPlanned?.id ?? editingExpense?.plannedExpenseId ?? null,
+      }
       if (editingExpense) updateExpense(editingExpense.id, payload)
       else addExpense({ ...payload, paid: false })
     }
@@ -59,10 +73,14 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
         <h2 className="mb-4 text-lg font-semibold text-ink">
-          {editing ? 'Editar gasto' : 'Nuevo gasto'}
+          {linkedPlanned
+            ? `Pago de ${linkedPlanned.name}`
+            : editing
+              ? 'Editar gasto'
+              : 'Nuevo gasto'}
         </h2>
 
-        {!editing && (
+        {!editing && !forPlanned && (
           <div className="mb-4 flex rounded-lg bg-card-hover p-1 text-sm">
             <button
               type="button"
@@ -97,20 +115,32 @@ export function ExpenseForm({ monthKey, editingExpense, editingRecurring, onClos
           />
         </label>
 
-        <label className="mb-3 block">
-          <span className="mb-1 block text-xs text-ink-muted">Categoría</span>
-          <select
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-ink outline-none focus:ring-2 focus:ring-accent"
-          >
-            {data.categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {linkedPlanned ? (
+          <div className="mb-3 flex items-center gap-2 rounded-lg bg-card-hover px-3 py-2.5 text-ink">
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{
+                backgroundColor: data.categories.find((c) => c.id === categoryId)?.color,
+              }}
+            />
+            {data.categories.find((c) => c.id === categoryId)?.name}
+          </div>
+        ) : (
+          <label className="mb-3 block">
+            <span className="mb-1 block text-xs text-ink-muted">Categoría</span>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full rounded-lg bg-card-hover px-3 py-2.5 text-ink outline-none focus:ring-2 focus:ring-accent"
+            >
+              {data.categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         {!isRecurring ? (
           <label className="mb-3 block">

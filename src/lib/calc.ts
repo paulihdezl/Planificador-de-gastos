@@ -1,10 +1,16 @@
-import type { AppData, Category, Expense, RecurringExpense } from '../types'
+import type { AppData, Category, Expense, PlannedExpense, RecurringExpense } from '../types'
 import { compareMonthKey, monthKeyOf, monthsOfYear } from './dates'
 
 export interface CategoryAmount {
   category: Category
   amount: number
   budget: number | null
+}
+
+export interface PlannedSummary {
+  planned: PlannedExpense
+  spent: number
+  remaining: number
 }
 
 export interface MonthSummary {
@@ -14,6 +20,7 @@ export interface MonthSummary {
   byCategory: CategoryAmount[]
   oneTime: Expense[]
   recurring: RecurringExpense[]
+  planned: PlannedSummary[]
 }
 
 function recurringActiveInMonth(r: RecurringExpense, monthKey: string): boolean {
@@ -22,9 +29,23 @@ function recurringActiveInMonth(r: RecurringExpense, monthKey: string): boolean 
   return true
 }
 
+function plannedActiveInMonth(p: PlannedExpense, monthKey: string): boolean {
+  if (compareMonthKey(p.startMonth, monthKey) > 0) return false
+  if (p.endMonth && compareMonthKey(p.endMonth, monthKey) < 0) return false
+  return true
+}
+
 export function monthSummary(data: AppData, monthKey: string): MonthSummary {
   const oneTime = data.expenses.filter((e) => monthKeyOf(e.date) === monthKey)
   const recurring = data.recurring.filter((r) => recurringActiveInMonth(r, monthKey))
+  const planned = data.planned
+    .filter((p) => plannedActiveInMonth(p, monthKey))
+    .map((p) => {
+      const spent = oneTime
+        .filter((e) => e.plannedExpenseId === p.id)
+        .reduce((acc, e) => acc + e.amount, 0)
+      return { planned: p, spent, remaining: p.amount - spent }
+    })
 
   const byCategory: CategoryAmount[] = data.categories.map((category) => {
     const oneTimeSum = oneTime
@@ -39,7 +60,7 @@ export function monthSummary(data: AppData, monthKey: string): MonthSummary {
   const total = byCategory.reduce((acc, c) => acc + c.amount, 0)
   const budgetTotal = byCategory.reduce((acc, c) => acc + (c.budget ?? 0), 0)
 
-  return { monthKey, total, budgetTotal, byCategory, oneTime, recurring }
+  return { monthKey, total, budgetTotal, byCategory, oneTime, recurring, planned }
 }
 
 export interface YearSummary {

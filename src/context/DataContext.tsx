@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { AppData, Category, Expense, RecurringExpense, Settings } from '../types'
+import type { AppData, Category, Expense, PlannedExpense, RecurringExpense, Settings } from '../types'
 import { loadData, saveData } from '../lib/storage'
 import { makeId } from '../lib/id'
 import { CATEGORY_COLORS } from '../lib/defaults'
@@ -14,6 +14,9 @@ interface DataContextValue {
   updateRecurring: (id: string, patch: Partial<Omit<RecurringExpense, 'id'>>) => void
   deleteRecurring: (id: string) => void
   toggleRecurringPaid: (id: string, monthKey: string) => void
+  addPlanned: (planned: Omit<PlannedExpense, 'id'>) => void
+  updatePlanned: (id: string, patch: Partial<Omit<PlannedExpense, 'id'>>) => void
+  deletePlanned: (id: string) => void
   addCategory: (name: string) => void
   updateCategory: (id: string, patch: Partial<Omit<Category, 'id'>>) => void
   deleteCategory: (id: string) => void
@@ -68,6 +71,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }),
       })),
 
+    addPlanned: (planned) =>
+      setData((d) => ({ ...d, planned: [...d.planned, { ...planned, id: makeId() }] })),
+    updatePlanned: (id, patch) =>
+      setData((d) => ({
+        ...d,
+        planned: d.planned.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      })),
+    deletePlanned: (id) =>
+      setData((d) => ({
+        ...d,
+        planned: d.planned.filter((p) => p.id !== id),
+        expenses: d.expenses.map((e) =>
+          e.plannedExpenseId === id ? { ...e, plannedExpenseId: null } : e,
+        ),
+      })),
+
     addCategory: (name) =>
       setData((d) => ({
         ...d,
@@ -92,6 +111,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         categories: d.categories.filter((c) => c.id !== id),
         expenses: d.expenses.filter((e) => e.categoryId !== id),
         recurring: d.recurring.filter((r) => r.categoryId !== id),
+        planned: d.planned.filter((p) => p.categoryId !== id),
       })),
 
     updateSettings: (patch) =>
