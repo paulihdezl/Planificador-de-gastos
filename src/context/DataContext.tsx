@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react'
 import type {
   AppData,
   Category,
@@ -12,8 +21,9 @@ import { loadData, saveData } from '../lib/storage'
 import { makeId } from '../lib/id'
 import { CATEGORY_COLORS } from '../lib/defaults'
 
-interface DataContextValue {
+export interface DataContextValue {
   data: AppData
+  loading: boolean
   addExpense: (expense: Omit<Expense, 'id'>) => void
   updateExpense: (id: string, patch: Partial<Omit<Expense, 'id'>>) => void
   deleteExpense: (id: string) => void
@@ -35,17 +45,12 @@ interface DataContextValue {
   replaceData: (data: AppData) => void
 }
 
-const DataContext = createContext<DataContextValue | null>(null)
+export const DataContext = createContext<DataContextValue | null>(null)
 
-export function DataProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>(() => loadData())
+type Actions = Omit<DataContextValue, 'data' | 'loading'>
 
-  useEffect(() => {
-    saveData(data)
-  }, [data])
-
-  const value = useMemo<DataContextValue>(() => ({
-    data,
+export function useDataActions(setData: Dispatch<SetStateAction<AppData>>): Actions {
+  return useMemo<Actions>(() => ({
     addExpense: (expense) =>
       setData((d) => ({ ...d, expenses: [...d.expenses, { ...expense, id: makeId() }] })),
     updateExpense: (id, patch) =>
@@ -139,7 +144,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setData((d) => ({ ...d, settings: { ...d.settings, ...patch } })),
 
     replaceData: (next) => setData(next),
-  }), [data])
+  }), [setData])
+}
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<AppData>(() => loadData())
+
+  useEffect(() => {
+    saveData(data)
+  }, [data])
+
+  const actions = useDataActions(setData)
+  const value = useMemo<DataContextValue>(
+    () => ({ data, loading: false, ...actions }),
+    [data, actions],
+  )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }

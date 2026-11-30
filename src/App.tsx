@@ -3,15 +3,17 @@ import { DataProvider } from './context/DataContext'
 import { MonthlyView } from './views/MonthlyView'
 import { YearlyView } from './views/YearlyView'
 import { SavingsView } from './views/SavingsView'
+import { SharedView } from './views/SharedView'
 import { CategoriesView } from './views/CategoriesView'
 import { currentMonthKey, currentYear, yearOf } from './lib/dates'
 
-type Tab = 'monthly' | 'yearly' | 'savings' | 'categories'
+type Tab = 'monthly' | 'yearly' | 'savings' | 'shared' | 'categories'
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'monthly', label: 'Mes', icon: '📅' },
   { id: 'yearly', label: 'Año', icon: '📊' },
   { id: 'savings', label: 'Ahorro', icon: '💰' },
+  { id: 'shared', label: 'Compartido', icon: '👥' },
   { id: 'categories', label: 'Categorías', icon: '🏷️' },
 ]
 
@@ -38,6 +40,7 @@ function AppShell() {
           <YearlyView year={year} onYearChange={setYear} onSelectMonth={selectMonth} />
         )}
         {tab === 'savings' && <SavingsView />}
+        {tab === 'shared' && <SharedView />}
         {tab === 'categories' && <CategoriesView />}
       </main>
 
@@ -47,11 +50,11 @@ function AppShell() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs ${
+            className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] leading-tight ${
               tab === t.id ? 'text-accent' : 'text-ink-muted'
             }`}
           >
-            <span className="text-lg leading-none">{t.icon}</span>
+            <span className="text-base leading-none">{t.icon}</span>
             {t.label}
           </button>
         ))}
