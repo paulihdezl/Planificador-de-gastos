@@ -41,6 +41,14 @@ export interface SavingsEntry {
   note: string
 }
 
+export interface Income {
+  id: string
+  amount: number
+  date: string // YYYY-MM-DD
+  note: string
+  type: 'salary' | 'extra'
+}
+
 export interface Settings {
   currency: string
 }
@@ -51,5 +59,6 @@ export interface AppData {
   recurring: RecurringExpense[]
   planned: PlannedExpense[]
   savings: SavingsEntry[]
+  income: Income[]
   settings: Settings
 }

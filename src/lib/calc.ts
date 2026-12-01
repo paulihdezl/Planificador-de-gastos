@@ -1,4 +1,4 @@
-import type { AppData, Category, Expense, PlannedExpense, RecurringExpense } from '../types'
+import type { AppData, Category, Expense, Income, PlannedExpense, RecurringExpense } from '../types'
 import { compareMonthKey, monthKeyOf, monthsOfYear } from './dates'
 
 export interface CategoryAmount {
@@ -21,6 +21,9 @@ export interface MonthSummary {
   oneTime: Expense[]
   recurring: RecurringExpense[]
   planned: PlannedSummary[]
+  income: Income[]
+  incomeTotal: number
+  balance: number
 }
 
 function recurringActiveInMonth(r: RecurringExpense, monthKey: string): boolean {
@@ -60,7 +63,22 @@ export function monthSummary(data: AppData, monthKey: string): MonthSummary {
   const total = byCategory.reduce((acc, c) => acc + c.amount, 0)
   const budgetTotal = byCategory.reduce((acc, c) => acc + (c.budget ?? 0), 0)
 
-  return { monthKey, total, budgetTotal, byCategory, oneTime, recurring, planned }
+  const income = data.income.filter((i) => monthKeyOf(i.date) === monthKey)
+  const incomeTotal = income.reduce((acc, i) => acc + i.amount, 0)
+  const balance = incomeTotal - total
+
+  return {
+    monthKey,
+    total,
+    budgetTotal,
+    byCategory,
+    oneTime,
+    recurring,
+    planned,
+    income,
+    incomeTotal,
+    balance,
+  }
 }
 
 export interface YearSummary {
@@ -69,12 +87,15 @@ export interface YearSummary {
   total: number
   budgetTotal: number
   byCategory: CategoryAmount[]
+  incomeTotal: number
+  balance: number
 }
 
 export function yearSummary(data: AppData, year: number): YearSummary {
   const months = monthsOfYear(year).map((mk) => monthSummary(data, mk))
   const total = months.reduce((acc, m) => acc + m.total, 0)
   const budgetTotal = months.reduce((acc, m) => acc + m.budgetTotal, 0)
+  const incomeTotal = months.reduce((acc, m) => acc + m.incomeTotal, 0)
 
   const byCategory: CategoryAmount[] = data.categories.map((category) => {
     const amount = months.reduce((acc, m) => {
@@ -84,7 +105,7 @@ export function yearSummary(data: AppData, year: number): YearSummary {
     return { category, amount, budget: category.monthlyBudget }
   })
 
-  return { year, months, total, budgetTotal, byCategory }
+  return { year, months, total, budgetTotal, byCategory, incomeTotal, balance: incomeTotal - total }
 }
 
 export function formatCurrency(amount: number, currency: string): string {

@@ -8,7 +8,8 @@ import { PaidToggle } from '../components/PaidToggle'
 import { PlannedExpenseForm } from '../components/PlannedExpenseForm'
 import { PlannedExpenseCard } from '../components/PlannedExpenseCard'
 import { CategoryDonut } from '../components/CategoryDonut'
-import type { Expense, PlannedExpense, RecurringExpense } from '../types'
+import { IncomeForm } from '../components/IncomeForm'
+import type { Expense, Income, PlannedExpense, RecurringExpense } from '../types'
 
 export function MonthlyView({
   monthKey,
@@ -17,7 +18,7 @@ export function MonthlyView({
   monthKey: string
   onMonthChange: (m: string) => void
 }) {
-  const { data, deleteExpense, deleteRecurring, toggleExpensePaid, toggleRecurringPaid } =
+  const { data, deleteExpense, deleteRecurring, deleteIncome, toggleExpensePaid, toggleRecurringPaid } =
     useData()
   const [showForm, setShowForm] = useState(false)
   const [editingExpense, setEditingExpense] = useState<Expense | undefined>()
@@ -25,6 +26,8 @@ export function MonthlyView({
   const [payingPlanned, setPayingPlanned] = useState<PlannedExpense | undefined>()
   const [showPlannedForm, setShowPlannedForm] = useState(false)
   const [editingPlanned, setEditingPlanned] = useState<PlannedExpense | undefined>()
+  const [showIncomeForm, setShowIncomeForm] = useState(false)
+  const [editingIncome, setEditingIncome] = useState<Income | undefined>()
 
   const summary = useMemo(() => monthSummary(data, monthKey), [data, monthKey])
   const currency = data.settings.currency
@@ -74,6 +77,16 @@ export function MonthlyView({
     setShowForm(true)
   }
 
+  function openNewIncome() {
+    setEditingIncome(undefined)
+    setShowIncomeForm(true)
+  }
+
+  function openEditIncome(i: Income) {
+    setEditingIncome(i)
+    setShowIncomeForm(true)
+  }
+
   function isPaid(entry: typeof items[number]): boolean {
     return entry.kind === 'one-time'
       ? entry.item.paid
@@ -104,9 +117,77 @@ export function MonthlyView({
           <div className={`mt-1 text-3xl font-bold ${over ? 'text-danger' : 'text-ink'}`}>
             {formatCurrency(summary.total, currency)}
           </div>
+          {summary.incomeTotal > 0 && (
+            <div className={`mt-1 text-sm ${summary.balance < 0 ? 'text-danger' : 'text-good'}`}>
+              Balance: {summary.balance >= 0 ? '+' : ''}
+              {formatCurrency(summary.balance, currency)}
+            </div>
+          )}
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 mb-2 flex items-center justify-between">
+          <h3 className="text-sm font-medium text-ink-muted">Ingresos</h3>
+          <button type="button" onClick={openNewIncome} className="text-sm font-medium text-accent">
+            + Nuevo
+          </button>
+        </div>
+        {summary.income.length === 0 ? (
+          <p className="pb-2 text-sm text-ink-muted">
+            Registra tu nómina o ingresos extra de este mes.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            <div className="rounded-xl bg-card px-4 py-3">
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm text-ink-muted">Total ingresado</span>
+                <span className="text-lg font-bold text-good">
+                  {formatCurrency(summary.incomeTotal, currency)}
+                </span>
+              </div>
+            </div>
+            {[...summary.income]
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .map((i) => (
+                <div
+                  key={i.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openEditIncome(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') openEditIncome(i)
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl bg-card px-4 py-3 text-left active:bg-card-hover"
+                >
+                  <div>
+                    <div className="text-ink">
+                      {i.note || (i.type === 'salary' ? 'Nómina' : 'Ingreso extra')}
+                    </div>
+                    <div className="text-xs text-ink-muted">
+                      {i.type === 'salary' ? 'Nómina' : 'Extra'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-good">
+                      +{formatCurrency(i.amount, currency)}
+                    </span>
+                    <span
+                      role="button"
+                      aria-label="Eliminar"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        deleteIncome(i.id)
+                      }}
+                      className="px-1 text-ink-muted"
+                    >
+                      ✕
+                    </span>
+                  </div>
+                </div>
+              ))}
+          </div>
+        )}
+
+        <div className="mt-6">
           <CategoryDonut byCategory={summary.byCategory} total={summary.total} currency={currency} />
         </div>
 
@@ -260,6 +341,14 @@ export function MonthlyView({
           monthKey={monthKey}
           editing={editingPlanned}
           onClose={() => setShowPlannedForm(false)}
+        />
+      )}
+
+      {showIncomeForm && (
+        <IncomeForm
+          monthKey={monthKey}
+          editing={editingIncome}
+          onClose={() => setShowIncomeForm(false)}
         />
       )}
     </div>

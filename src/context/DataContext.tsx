@@ -12,6 +12,7 @@ import type {
   AppData,
   Category,
   Expense,
+  Income,
   PlannedExpense,
   RecurringExpense,
   SavingsEntry,
@@ -38,6 +39,9 @@ export interface DataContextValue {
   addSaving: (saving: Omit<SavingsEntry, 'id'>) => void
   updateSaving: (id: string, patch: Partial<Omit<SavingsEntry, 'id'>>) => void
   deleteSaving: (id: string) => void
+  addIncome: (income: Omit<Income, 'id'>) => void
+  updateIncome: (id: string, patch: Partial<Omit<Income, 'id'>>) => void
+  deleteIncome: (id: string) => void
   addCategory: (name: string) => void
   updateCategory: (id: string, patch: Partial<Omit<Category, 'id'>>) => void
   deleteCategory: (id: string) => void
@@ -112,6 +116,16 @@ export function useDataActions(setData: Dispatch<SetStateAction<AppData>>): Acti
       })),
     deleteSaving: (id) =>
       setData((d) => ({ ...d, savings: d.savings.filter((s) => s.id !== id) })),
+
+    addIncome: (income) =>
+      setData((d) => ({ ...d, income: [...d.income, { ...income, id: makeId() }] })),
+    updateIncome: (id, patch) =>
+      setData((d) => ({
+        ...d,
+        income: d.income.map((i) => (i.id === id ? { ...i, ...patch } : i)),
+      })),
+    deleteIncome: (id) =>
+      setData((d) => ({ ...d, income: d.income.filter((i) => i.id !== id) })),
 
     addCategory: (name) =>
       setData((d) => ({

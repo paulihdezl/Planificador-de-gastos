@@ -12,6 +12,7 @@ export function loadData(): AppData {
     if (!parsed.settings) parsed.settings = { currency: 'EUR' }
     if (!parsed.planned) parsed.planned = []
     if (!parsed.savings) parsed.savings = []
+    if (!parsed.income) parsed.income = []
     parsed.expenses.forEach((e) => {
       if (e.paid === undefined) e.paid = false
       if (e.plannedExpenseId === undefined) e.plannedExpenseId = null
